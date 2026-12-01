@@ -544,6 +544,11 @@ def main():
                 run_command(["chroot", root, "/usr/local/bin/truenas-autotune.py", "--skip-unknown"],
                             check=False)
 
+                if not is_fresh_install:
+                    # Older middleware recorded scst in user-services.json as enabled even where it must
+                    # not start at boot (HA), so enable_user_services() may have enabled it above.
+                    run_command(["chroot", root, "/usr/local/bin/truenas-scst-boot.py"], check=False)
+
                 if authentication_method is not None:
                     write_progress(0.56, "Setting up authentication")
                     run_command(["chroot", root, "/usr/local/bin/truenas-set-authentication-method.py"],
